@@ -42,6 +42,10 @@ const options = {
 const formattedCheckIn = checkInDate.toLocaleDateString("en-GB", options);
 const formattedCheckOut = checkOutDate.toLocaleDateString("en-GB", options);
 
+const freeCancelUntil = new Date(checkin);
+freeCancelUntil.setHours(freeCancelUntil.getHours() - 48);
+const formattedFreeCancel = freeCancelUntil.toLocaleDateString("en-GB", options);
+
 
 if(hotel){
     const selectedRoom = hotel.room.find(r => r.name==room);
@@ -89,6 +93,10 @@ bookingSummary.innerHTML = `
         </div>
 
         <span class="divider"></span>
+
+        <div class="cancel-policy">
+            <p><span>Cancellation: </span>Free cancellation until <b>${formattedFreeCancel}</b>. After that, no refund.</p>
+        </div>
 
         <div class="price-breakdown">
             <p class="price-breakdown-head">Price Breakdown</p>
@@ -256,12 +264,32 @@ document.getElementById("continue-booking").addEventListener("click", ()=>{
         }
         const confirmBookingId = document.getElementById("confirm-booking-id");
         const coveId = generateId();
+
+        fetch("http://localhost:3000/api/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify({
+                id: coveId,
+                hotel_id: id,
+                room_name: room,
+                customer_name: guestName,
+                email: guestEmail,
+                phone: guestPhone,
+                check_in: checkin,
+                check_out: checkout,
+                guests: parseInt(guests),
+                total_price: finalPrice
+            })
+        }).then(res =>{
+            if(!res.ok) alert("Booking failed to save to Mysql");
+        })
+
         confirmBookingId.textContent=`${coveId}`;
 
         document.getElementById("confirm-guest-name").textContent=`${guestName}`;
         document.getElementById("confirm-phone").textContent = `${guestPhone}`;
         document.getElementById("confirm-email").textContent = `${guestEmail}`;
-        if(paymentMethod.toLowerCase === "Card"){
+        if(paymentMethod.toLowerCase() === "card"){
             const cardNumber = document.getElementById("card-number").value;
             const last4 = cardNumber.slice(-4);                
             document.getElementById("confirm-paid-with").textContent=`Card ending in ${last4}`;
@@ -329,6 +357,7 @@ document.getElementById("download-receipt-btn").addEventListener("click", ()=>{
     Rooms: ${rooms}
     Paid with: ${paymentMethod}
     Amount Paid: ${finalPrice.toLocaleString("en-IN")}
+    Cancellation: Free cancellation until ${formattedFreeCancel}. After that, no refund.
 
     Thank you for booking with COVE! We look forward to hosting you.
     `;

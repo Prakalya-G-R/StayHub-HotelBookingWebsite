@@ -853,7 +853,16 @@ label{
     padding: 5px 15px;
 }
 
+.cancel-policy p{
+    font-size: 12px;
+    color: rgb(186, 56, 114);
+    font-weight: 500;
+}
 
+.cancel-policy span{
+    color: black;
+    margin-right: 3px;
+}
 
 
 @media (min-width: 1200px){
